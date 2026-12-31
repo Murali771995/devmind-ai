@@ -1,0 +1,36 @@
+Database	HikariPool connection is not available request timed out
+Database	SQLException could not open JDBC connection database unavailable
+Database	PSQLException remaining connection slots reserved postgres
+Database	SQLTransientConnectionException pool exhausted timeout waiting for connection
+Database	JDBC database deadlock detected transaction aborted
+Database	SQLSyntaxErrorException table or column does not exist
+Memory	OutOfMemoryError Java heap space
+Memory	OutOfMemoryError GC overhead limit exceeded
+Memory	OutOfMemoryError unable to create native thread
+Memory	Metaspace exhausted class allocation failure
+Memory	Direct buffer memory allocation failed
+Memory	Container OOMKilled memory limit reached
+Network	SocketTimeoutException read timed out upstream
+Network	ConnectException connection refused socket endpoint
+Network	UnknownHostException DNS lookup failed
+Network	SocketException connection reset by peer
+Network	HttpTimeoutException request timeout connecting to host
+Network	NoRouteToHostException network unreachable
+Configuration	Could not resolve placeholder in application properties
+Configuration	ConfigurationPropertiesBindException failed to bind properties
+Configuration	Missing required configuration property for active profile
+Configuration	IllegalArgumentException unresolved placeholder environment variable
+Configuration	InvalidConfigDataPropertyException invalid profile property
+Configuration	YAML ScannerException mapping values are not allowed
+Dependencies	ClassNotFoundException missing class on runtime classpath
+Dependencies	NoClassDefFoundError could not initialize class
+Dependencies	NoSuchMethodError incompatible dependency version
+Dependencies	UnsupportedClassVersionError compiled by newer Java runtime
+Dependencies	Gradle could not resolve dependency artifact
+Dependencies	Maven dependency version conflict jar missing
+Runtime	NullPointerException cannot invoke because value is null
+Runtime	ArithmeticException division by zero
+Runtime	IndexOutOfBoundsException index out of bounds for length
+Runtime	ClassCastException cannot be cast to type
+Runtime	NumberFormatException for input string
+Runtime	IllegalStateException stream already closed

@@ -1,0 +1,97 @@
+:root { --ink:#14293b; --teal:#006858; --line:#d7e1e5; --mint:#83f1c7; color:var(--ink); background:#f5f8f9; font:16px/1.55 system-ui,sans-serif }
+* { box-sizing:border-box }
+body,h1,h2,h3,p,blockquote { margin:0 }
+.wrap { width:min(1160px,92%); margin:auto }
+header { background:white; border-bottom:1px solid var(--line) }
+header .wrap, .intro, .bar, footer, nav, .examples, .tags, strong, button, i { display:flex; align-items:center; gap:9px }
+header .wrap, .intro, .bar, footer { justify-content:space-between }
+header .wrap { min-height:74px }
+header strong { font-size:21px; letter-spacing:-1px; gap:5px }
+header b { color:var(--teal) }
+i { background:#102c39; color:var(--mint); padding:8px; border-radius:10px; margin-right:5px }
+small,code,.bar span { font:600 12px/1.6 ui-monospace,monospace; color:var(--teal) }
+small { text-transform:uppercase; letter-spacing:.09em }
+code { padding:5px 9px; background:#e0f4ef; border-radius:6px; white-space:nowrap }
+button { font:600 14px/1.4 system-ui; color:#40586b; background:none; border:1px solid transparent; padding:10px 14px; border-radius:8px; cursor:pointer; justify-content:center; transition:background .15s }
+button:hover:not(:disabled),button[aria-pressed=true] { color:var(--teal); background:#e4f5ef }
+button:disabled { opacity:.6; cursor:default }
+:focus-visible { outline:3px solid #388cde; outline-offset:2px }
+main nav { margin-top:30px; border-bottom:1px solid var(--line) }
+main nav button { border-radius:0; padding:14px 16px; border-bottom:3px solid transparent }
+main nav button[aria-pressed=true] { border-bottom-color:var(--teal); background:none }
+.intro { margin:32px 0 24px }
+h1 { font-size:clamp(34px,4vw,48px); line-height:1.1; letter-spacing:-.055em }
+p { color:#526779; margin-top:9px }
+.examples,.tags { flex-wrap:wrap; margin:16px 0 }
+.examples small { margin-right:6px }
+.examples button { background:white; border-color:var(--line); padding:6px 13px; border-radius:22px; font-size:13px }
+.examples button[aria-pressed=true] { border-color:#6cb8aa; background:#e4f5ef }
+.panes,.projects,.stats { display:grid; gap:18px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+form,.output,section { background:white; border:1px solid var(--line); border-radius:16px; box-shadow:0 5px 16px #132e4010; min-width:0 }
+form { background:#112536; color:#edf6ff; border-color:#112536; display:flex; flex-direction:column; overflow:hidden }
+.bar { min-height:62px; padding:10px 20px; font-size:14px; border-bottom:1px solid var(--line); font-weight:600 }
+form .bar { border-color:#314455 }
+form .bar:last-child { border-top:1px solid #314455; border-bottom:0; min-height:78px }
+form button, form .bar span { color:#c5d8e8 }
+textarea,input { color:#e1edfa; background:#0d1e2c; font:14px/1.8 ui-monospace,monospace; padding:20px; border:none; width:100%; outline-offset:-3px!important }
+textarea { resize:vertical; min-height:302px; flex:1 }
+input { border-top:1px solid #455664; font-family:system-ui }
+::placeholder { color:#acc1d0 }
+.primary { color:#082d2b; background:var(--mint) }
+.output { padding:0 24px 22px; overflow-wrap:anywhere; max-height:680px; overflow:auto; scrollbar-gutter:stable }
+.output .bar { padding-inline:0; position:sticky; top:0; background:white }
+.output .bar button { margin-left:auto; padding:6px 10px; border-color:var(--line) }
+.output svg { color:var(--teal) }
+.empty { text-align:center; padding:65px 0 35px; margin:auto; max-width:355px }
+.empty svg { color:#199b86; width:175px; margin-bottom:18px }
+h2 { letter-spacing:-.04em; font-size:24px }
+.prediction,.answer,.loading { padding-top:20px }
+.prediction button, section button { color:var(--teal); border-color:#96cbbf }
+.answer,blockquote { white-space:pre-wrap; line-height:1.75; font-size:15px }
+blockquote { background:#eff8f6; border-left:3px solid #208475; padding:14px; margin-top:16px }
+blockquote small { display:block }
+[role=alert] { color:#a0361b }
+footer { margin:28px 0; color:#516475; font-size:13px; flex-wrap:wrap }
+article { padding-top:48px }
+article h1 { margin:14px 0 18px; font-size:clamp(36px,5vw,64px) }
+.hero { display:grid; grid-template-columns:1.35fr 1fr; gap:6%; align-items:center }
+.hero h1 { font-size:clamp(38px,5.8vw,78px); line-height:1.02 }
+.hero em { color:var(--teal); font-family:Georgia,serif; font-weight:400 }
+.hero p { max-width:570px; font-size:18px }
+.hero .primary { margin-top:24px; padding:14px 22px; background:var(--teal); color:white }
+.console { padding:28px; background:linear-gradient(125deg,#0d263a,#13433f); border-radius:20px; box-shadow:0 14px 34px #173e471f }
+.console small { display:block; color:var(--mint); margin-bottom:16px }
+.console button { color:white; width:100%; padding:17px 10px; justify-content:start; border-radius:0; border-top:1px solid #ffffff33; font-size:16px }
+.console button svg:last-child { margin-left:auto }
+.java { font:14px/1.65 ui-monospace,monospace }
+.stats,.projects { grid-template-columns:repeat(3,minmax(0,1fr)); margin:20px 0 }
+.stats { background:#112536; color:white; padding:26px; border-radius:14px; margin:32px 0 }
+.stats strong { color:var(--mint); font-size:32px; letter-spacing:-.045em }
+section { display:flex; flex-direction:column; padding:24px }
+h3 { font-size:21px; margin-top:14px; letter-spacing:-.03em }
+section p { margin-bottom:24px }
+section button { margin-top:auto }
+@media(max-width:820px) {
+  .panes,.projects,.hero { grid-template-columns:minmax(0,1fr); gap:20px }
+  main nav { display:grid; grid-template-columns:1fr 1fr }
+  article { padding-top:25px }
+  header small,.intro code { display:none }
+  .intro { margin:22px 0 }
+  .empty { padding:25px 0 }
+  textarea { min-height:220px }
+  .output { max-height:75vh }
+  main nav { margin-top:12px }
+}
+@media(max-width:580px) {
+  .wrap { width:94% }
+  nav { gap:0; justify-content:space-between }
+  nav button { font-size:12px; padding:10px 5px; letter-spacing:-.03em }
+  nav button svg { display:none }
+  header strong { font-size:17px }
+  .examples { gap:5px }
+  .examples small { width:100% }
+  .examples button { font-size:12px; padding:6px 8px }
+  .bar,.output { padding-inline:14px }
+  .stats { grid-template-columns:1fr; gap:12px; font-size:14px }
+  .stats strong { font-size:24px }
+}

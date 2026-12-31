@@ -1,0 +1,31 @@
+{
+  "log": {
+    "name": "Pool timeout",
+    "text": "ERROR [orders] CannotGetJdbcConnectionException: Failed to obtain JDBC Connection\nCaused by: java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30000ms.",
+    "hint": "Classify the log, then explain why a timeout alone does not prove the database is down.",
+    "task": "Explain the Java failure and give two diagnostic checks.",
+    "example": "No JDBC connection was available within 30 seconds. Check active versus idle pool connections, then look for long transactions holding connections. The timeout alone does not establish a database outage."
+  },
+  "review": {
+    "name": "Average",
+    "text": "double average(int[] values) {\n    int sum = 0;\n    for (int value : values) sum += value;\n    return sum / values.length;\n}",
+    "hint": "Compare the behaviour for [1, 2] and an empty array.",
+    "task": "Review this Java method for correctness. Give examples and fixes.",
+    "example": "For [1, 2], integer division gives 1 instead of 1.5. An empty array divides by zero. Reject empty inputs explicitly, accumulate into a long to avoid int overflow and divide by (double) values.length."
+  },
+  "tests": {
+    "name": "Stock service",
+    "text": "interface Inventory { int available(String sku); }\n\nrecord StockService(Inventory inventory) {\n    boolean canShip(String sku, int units) {\n        if (units <= 0) throw new IllegalArgumentException();\n        return inventory.available(sku) >= units;\n    }\n}",
+    "hint": "Test the stock boundary and check that invalid input skips the lookup.",
+    "task": "Return a Java 21 JUnit Jupiter test class with imports and Mockito. Test exact stock and invalid quantities. No Markdown fences.",
+    "example": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\nimport static org.mockito.Mockito.*;\n\nclass StockServiceTest {\n    @Test void shipsExactStock() {\n        Inventory stock = mock(Inventory.class);\n        when(stock.available(\"A\")).thenReturn(2);\n        assertTrue(new StockService(stock).canShip(\"A\", 2));\n        verify(stock).available(\"A\");\n    }\n\n    @Test void rejectsZeroBeforeLookup() {\n        Inventory stock = mock(Inventory.class);\n        assertThrows(IllegalArgumentException.class,\n            () -> new StockService(stock).canShip(\"A\", 0));\n        verifyNoInteractions(stock);\n    }\n}"
+  },
+  "docs": {
+    "name": "Refund policy",
+    "text": "Orders ship on weekdays.\n\nRefunds are issued within seven business days.",
+    "question": "How long before I get my money back?",
+    "hint": "Check the answer against the second paragraph of the sample policy.",
+    "task": "Answer only from the provided document. Cite the paragraph number.",
+    "example": "Refunds are issued within seven business days (paragraph 2)."
+  }
+}
