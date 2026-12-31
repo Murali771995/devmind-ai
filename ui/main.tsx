@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { analyse, type Prediction, type Source } from './api';
 import { tools, advice, type Demo, type Mode } from './tools';
 import examples from '../src/main/resources/examples.json';
+import { classify } from './classify';
+declare const STATIC_SPACE: boolean;
+const standalone = typeof STATIC_SPACE !== 'undefined' && STATIC_SPACE;
 import './style.css';
 
 const paths = {
@@ -26,7 +29,7 @@ function Portfolio({open}: {open: (mode: Mode) => void}) {
         <p>As an acting technical lead, I work on manufacturing software and developer tools. I built DevMind AI to trace failures, review code and turn Java behaviour into test cases.</p>
         <button className="primary" onClick={() => open('log')}>Open workspace <Icon name="arrow"/></button>
       </div>
-      <div className="console"><small>DevMind AI / Live demos</small>
+      <div className="console"><small>DevMind AI / {standalone ? 'Browser demos' : 'Live demos'}</small>
         {modes.map(key => <button key={key} onClick={() => open(key)}><Icon name={tools[key].icon}/>{tools[key].name}<Icon name="arrow"/></button>)}
       </div>
     </div>
@@ -42,8 +45,9 @@ function Portfolio({open}: {open: (mode: Mode) => void}) {
 
 function Workspace({mode, cloud}: {mode: Mode; cloud: boolean}) {
   const sample = examples[mode];
-  const tool = cloud ? {...tools[mode], demos: [sample], engine: mode === 'log' ? 'Naive Bayes' : 'Guided demo',
-    summary: sample.hint, run: mode === 'docs' ? 'Ask about policy' : tools[mode].run} : tools[mode];
+  const browserLog = standalone && mode === 'log';
+  const tool = browserLog ? {...tools.log, summary:'Classify a redacted stack trace entirely in your browser.'} : cloud ? {...tools[mode], demos: [sample], engine: mode === 'log' ? 'Naive Bayes' : 'Guided demo',
+    summary: sample.hint, run: standalone ? 'Show example' : mode === 'docs' ? 'Ask about policy' : tools[mode].run} : tools[mode];
   const first: Demo = tool.demos[0];
   const [text, setText] = useState(first.text);
   const [question, setQuestion] = useState(first.question ?? '');
@@ -86,6 +90,11 @@ function Workspace({mode, cloud}: {mode: Mode; cloud: boolean}) {
     if (action !== 'explain') setPrediction(undefined);
     if (matchMedia('(max-width: 820px)').matches) output.current?.scrollIntoView({block: 'start'});
     try {
+      if (standalone) {
+        if (browserLog) setPrediction(await classify(text));
+        else {setAnswer(sample.example); setFallback(true);}
+        return;
+      }
       if (cloud) {
         const res = await fetch('/api/demo/' + (action === 'log' ? 'classify' : mode), {
           method: 'POST', headers: {'X-DevMind-Demo': '1'}, signal: controller.signal
@@ -113,7 +122,7 @@ function Workspace({mode, cloud}: {mode: Mode; cloud: boolean}) {
   }
   return <>
     <div className="intro"><div><h1>{tool.name}</h1><p>{tool.summary}</p></div><code>{tool.engine}</code></div>
-    {cloud ? <div className="examples"><small>{sample.name}</small>Fixed sample only · No personal inputs or uploads. AI requests may use Groq.</div> :
+    {cloud && !browserLog ? <div className="examples"><small>{sample.name}</small>{standalone ? 'Guided walkthrough · Prewritten answer, no live model.' : 'Fixed sample only · No personal inputs or uploads. AI requests may use Groq.'}</div> :
       <div className="examples"><small>Try a demo</small>{tool.demos.map(d => <button key={d.name} disabled={!!request || uploading} aria-pressed={d === demo} onClick={() => load(d)}>{d.name}</button>)}</div>}
     <div className="panes">
       <form onSubmit={e => {e.preventDefault(); void start(mode);}}>
@@ -121,8 +130,8 @@ function Workspace({mode, cloud}: {mode: Mode; cloud: boolean}) {
           {!cloud && mode === 'docs' && <><input type="file" hidden ref={upload} accept="application/pdf,.pdf" onChange={e => {
             const file = e.target.files?.[0]; e.target.value = ''; if (file) void readPdf(file);
           }}/><button type="button" disabled={uploading || !!request} onClick={() => upload.current?.click()}>{uploading ? 'Reading…' : 'Upload PDF'}</button></>}
-          {!cloud && <button type="button" disabled={!!request || uploading} onClick={() => {reset(); setPdf(false); setText(''); setQuestion('');}}>Clear</button>}</div>
-        <textarea id={mode} spellCheck={false} placeholder="Paste redacted input here…" value={text} maxLength={tool.limit} readOnly={cloud || !!request || uploading} onChange={e => {reset(); setText(e.target.value);}}/>
+          {(!cloud || browserLog) && <button type="button" disabled={!!request || uploading} onClick={() => {reset(); setPdf(false); setText(''); setQuestion('');}}>Clear</button>}</div>
+        <textarea id={mode} spellCheck={false} placeholder="Paste redacted input here…" value={text} maxLength={tool.limit} readOnly={(cloud && !browserLog) || !!request || uploading} onChange={e => {reset(); setText(e.target.value);}}/>
         {mode === 'docs' && <input aria-label="Question" placeholder="Ask a question…" value={question} readOnly={cloud || !!request || uploading} maxLength={400} onChange={e => {reset(); setQuestion(e.target.value);}}/>}
         <div className="bar"><span>{text.length.toLocaleString()} / {tool.limit.toLocaleString()}</span>
           <button className="primary" disabled={!!request || uploading || !text.trim() || (mode === 'docs' && !question.trim())}>{tool.run}<Icon name="arrow"/></button></div>
@@ -140,9 +149,9 @@ function Workspace({mode, cloud}: {mode: Mode; cloud: boolean}) {
         </div>}
         {prediction && <div className="prediction"><small>Naive Bayes · predicted category</small><h2>{prediction.category}</h2><p>{advice[prediction.category]}</p>
           <div className="tags">{prediction.evidence.map(w => <code key={w}>{w}</code>)}</div>
-          {text.length <= 8000 ? <button disabled={!!request} onClick={() => start('explain')}>{cloud ? 'Explain sample' : 'Explain with Qwen'} <Icon name="arrow"/></button> : <p>Shorten the log to 8,000 characters for AI explanation.</p>}</div>}
+          {!standalone && (text.length <= 8000 ? <button disabled={!!request} onClick={() => start('explain')}>{cloud ? 'Explain sample' : 'Explain with Qwen'} <Icon name="arrow"/></button> : <p>Shorten the log to 8,000 characters for AI explanation.</p>)}</div>}
         {request && !answer && <p className="loading">{mode === 'log' && !prediction ? 'Classifying…' : cloud ? 'Running demo…' : 'Waiting for local Qwen…'}</p>}
-        {fallback && <blockquote>Live AI is unavailable or at its limit. This is a prewritten example.</blockquote>}
+        {fallback && !standalone && <blockquote>Live AI is unavailable or at its limit. This is a prewritten example.</blockquote>}
         {cloud && !fallback && answer && <small>Generated by Groq</small>}
         {answer && <div className={mode === 'tests' ? 'answer java' : 'answer'}>{answer}</div>}
         {sources.map((s,i) => <blockquote key={i}><small>Paragraph {s.paragraph}</small>{s.passage}</blockquote>)}
@@ -166,12 +175,13 @@ function App({cloud}: {cloud: boolean}) {
         <nav aria-label="Tools">{modes.map(key => <button key={key} aria-pressed={key === mode} onClick={() => open(key)}><Icon name={tools[key].icon}/>{tools[key].name}</button>)}</nav>
         {modes.map(key => <div key={key} hidden={key !== mode}><Workspace mode={key} cloud={cloud}/></div>)}
       </div>
-      <footer>Java 21 · React · {cloud ? 'Guided demos' : 'Spring AI · Ollama'} <span>Verify AI suggestions before applying them.</span></footer>
+      <footer>{standalone ? <a href="https://github.com/Murali771995/devmind-ai">Source code & full Java workspace</a> : `Java 21 · React · ${cloud ? 'Guided demos' : 'Spring AI · Ollama'}`} <span>Verify AI suggestions before applying them.</span></footer>
     </main>
   </>;
 }
 const root = createRoot(document.getElementById('root')!);
-fetch('/api/mode', {cache: 'no-store'}).then(r => r.json()).then(data => {
+if (standalone) root.render(<App cloud={true}/>);
+else fetch('/api/mode', {cache: 'no-store'}).then(r => r.json()).then(data => {
   if (typeof data?.cloud !== 'boolean') throw Error();
   root.render(<App cloud={data.cloud}/>);
 }).catch(() => root.render(<p role="alert">Could not load the workspace. Refresh to retry.</p>));

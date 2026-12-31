@@ -102,6 +102,12 @@ Blank lines delimit paragraphs. Long paragraphs are split into passages of up to
 
 ## Deploy to Hugging Face Spaces
 
+**Static SDK (free portfolio):** `npm ci --ignore-scripts` then `npm run build:static` creates `build/space/`. Upload its contents at the root of the [Static Space](https://huggingface.co/spaces/Murali771995/devmind-ai), including its generated static README instead of the Docker README. The classifier uses the shared training TSV in the browser. Review, tests and document Q&A show explicitly labelled sample answers. No API or keys are required at runtime.
+
+For automatic updates, configure `HUGGING` as a GitHub Actions repository secret with write access limited to this Space. The publish step maps it to `HF_TOKEN` for the Hugging Face CLI. Run **DevMind CI** on `main`. After verification the workflow publishes the static bundle on manual runs and pushes to main. Never put the token in frontend code or Space variables.
+
+### Optional Docker Space (requires compute)
+
 1. Create a [Docker Space](https://huggingface.co/docs/hub/spaces-sdks-docker) and choose hardware within your allowance. Check current hosting and provider pricing before enabling paid features.
 2. Publish the reviewed project files at the Space root, including this README, `Dockerfile`, `.dockerignore`, Gradle build files, npm manifests, `tsconfig.json`, `ui/`, `src/` and `docs/screenshots/`. The README metadata sets port `8181`. Exclude local settings, build outputs and private files.
 3. Leave `SPRING_PROFILES_ACTIVE=cloud`. Verify the labelled examples before enabling inference. No credentials are needed for this step.
@@ -130,4 +136,4 @@ uv run --no-project --with playwright tests/cloud.py
 uv run --no-project --with playwright tests/browser.py
 ```
 
-Browser checks require Chrome and `uv`. The cloud check regenerates both screenshots. The local check exercises streaming, cancellation, semantic search and synthetic PDF intake. Unit tests mock provider calls; no external AI credential is required in CI. [GitHub Actions](.github/workflows/ci.yml) builds the cloud image and runs its smoke check on pull requests, pushes to `main` and manual runs. It does not publish or deploy.
+Browser checks require Chrome and `uv`. The cloud check regenerates both screenshots. The local check exercises streaming, cancellation, semantic search and synthetic PDF intake. Unit tests mock provider calls; no external AI credential is required in CI. [GitHub Actions](.github/workflows/ci.yml) builds the cloud image and runs its smoke check on pull requests, pushes to `main` and manual runs. Only static assets are published.
